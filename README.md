@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vernacular Fact-Checker MVP
 
-## Getting Started
+A minimal AI-powered fact-checking MVP for vernacular news claims.  
+Users submit a claim in local language, the app translates/normalizes it, gathers web evidence, and returns a simple verdict with source links.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Single-page UI for quick claim checking
+- Language selection with translation fallback
+- Evidence retrieval from web search results
+- AI verdict labels:
+  - `Likely True`
+  - `Likely False`
+  - `Unclear`
+- Confidence score + short reason + cited links
+- Basic safety guardrails:
+  - low evidence => `Unclear`
+  - low confidence => `Unclear`
+
+## Tech Stack
+
+- Next.js (App Router) + TypeScript
+- Gemini API for translation and reasoning
+- Lightweight server-side parsing for evidence links
+- JSONL logs for request/result traceability
+
+## Project Structure
+
+- `app/page.tsx` - UI page
+- `app/api/fact-check/route.ts` - main fact-check API
+- `lib/ai.ts` - Gemini integration
+- `lib/search.ts` - evidence search helper
+- `lib/translate.ts` - translation wrapper
+- `lib/schema.ts` - shared types
+
+## Environment Variables
+
+Create `.env.local`:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-1.5-flash
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run Locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open `http://localhost:3000`
 
-## Learn More
+## API
 
-To learn more about Next.js, take a look at the following resources:
+### `POST /api/fact-check`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Request body:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```json
+{
+  "claim": "Delhi is the capital of India",
+  "language": "en"
+}
+```
 
-## Deploy on Vercel
+Response shape:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```json
+{
+  "inputClaim": "string",
+  "normalizedClaimEnglish": "string",
+  "outputLanguage": "string",
+  "verdict": "Likely True | Likely False | Unclear",
+  "confidence": 0.0,
+  "shortReason": "string",
+  "translatedSummary": "string",
+  "sources": [
+    { "title": "string", "url": "string", "snippet": "string" }
+  ]
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- This is an MVP focused on speed and demo readiness.
+- It is not a final production-grade fact-checking system.
